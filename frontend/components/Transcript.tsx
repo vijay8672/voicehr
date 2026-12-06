@@ -3,10 +3,20 @@
 import { useEffect, useRef } from "react";
 import type { Message } from "@/lib/store";
 
-export function Transcript({ messages, emptyHint }: { messages: Message[]; emptyHint: string }) {
-  const end = useRef<HTMLDivElement>(null);
+export function Transcript({
+  messages,
+  emptyHint,
+  compact = false,
+}: {
+  messages: Message[];
+  emptyHint: string;
+  compact?: boolean;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const stick = useRef(true);
   useEffect(() => {
-    end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    const el = box.current;
+    if (el && stick.current) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages]);
 
   return (
@@ -15,7 +25,16 @@ export function Transcript({ messages, emptyHint }: { messages: Message[]; empty
         <h3 className="card-title">Conversation</h3>
         <span className="text-[11px] text-gunmetal-300">live transcript</span>
       </div>
-      <div className="flex max-h-[340px] flex-1 flex-col gap-2 overflow-y-auto px-4 py-3" role="log" aria-live="polite">
+      <div
+        ref={box}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+        }}
+        className={`flex ${compact ? "max-h-[240px]" : "max-h-[340px]"} flex-1 flex-col gap-2 overflow-y-auto px-4 py-3`}
+        role="log"
+        aria-live="polite"
+      >
         {messages.length === 0 && <p className="m-auto max-w-xs text-center text-sm text-gunmetal-300">{emptyHint}</p>}
         {messages.map((m) => (
           <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
@@ -30,7 +49,6 @@ export function Transcript({ messages, emptyHint }: { messages: Message[]; empty
             </div>
           </div>
         ))}
-        <div ref={end} />
       </div>
     </div>
   );

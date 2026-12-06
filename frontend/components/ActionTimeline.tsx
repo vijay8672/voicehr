@@ -23,7 +23,7 @@ const DOT: Record<TimelineStep["status"], string> = {
   cancelled: "bg-gunmetal-300",
 };
 
-export function ActionTimeline({ steps }: { steps: TimelineStep[] }) {
+export function ActionTimeline({ steps, compact = false }: { steps: TimelineStep[]; compact?: boolean }) {
   const shown = steps.filter((s) => !(s.kind === "heard" && s.title === "Heard user")).slice(-30);
   const list = useRef<HTMLOListElement>(null);
   useEffect(() => {
@@ -35,7 +35,7 @@ export function ActionTimeline({ steps }: { steps: TimelineStep[] }) {
         <h3 className="card-title">Action timeline</h3>
         <span className="text-[11px] text-gunmetal-300">heard → tools → confirm → HRMS</span>
       </div>
-      <ol ref={list} className="max-h-[70vh] space-y-0 overflow-y-auto px-4 py-3" aria-label="Action timeline">
+      <ol ref={list} className={`${compact ? "max-h-[260px]" : "max-h-[70vh]"} space-y-0 overflow-y-auto px-4 py-3`} aria-label="Action timeline">
         {shown.length === 0 && <li className="py-6 text-center text-sm text-gunmetal-300">Steps appear here as the agent works.</li>}
         {shown.map((s, i) => (
           <li key={s.id} className="relative flex gap-3 pb-3">

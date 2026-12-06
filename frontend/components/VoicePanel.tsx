@@ -138,9 +138,9 @@ export function VoicePanel({
           onConfirm={() => client.current?.confirm("confirm")}
           onCancel={() => client.current?.confirm("cancel")}
         />
-        <Transcript messages={messages} emptyHint={hint} />
+        <Transcript messages={messages} emptyHint={hint} compact={compact} />
       </div>
-      <ActionTimeline steps={timeline} />
+      <ActionTimeline steps={timeline} compact={compact} />
       {showNotice && (
         <PrivacyNotice
           preferredLanguage={preferredLanguage}

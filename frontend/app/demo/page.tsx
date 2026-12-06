@@ -56,7 +56,12 @@ function SideLogin({ slot, role, onReady }: { slot: Slot; role: "employee" | "ma
 function MetricsBar() {
   const [m, setM] = useState<MetricsSummary | null>(null);
   useEffect(() => {
-    const load = () => api.metrics("mgr").then(setM).catch(() => undefined);
+    const load = () =>
+      api
+        .metrics("mgr")
+        .catch(() => api.metrics("emp"))
+        .then(setM)
+        .catch(() => undefined);
     load();
     const t = setInterval(load, 3000);
     return () => clearInterval(t);
