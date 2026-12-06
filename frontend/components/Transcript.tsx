@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { Message } from "@/lib/store";
+import { hasTelugu, romaniseReply } from "@/lib/translit";
 
 export function Transcript({
   messages,
@@ -18,6 +19,11 @@ export function Transcript({
     const el = box.current;
     if (el && stick.current) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages]);
+
+  // Show the assistant's Telugu in Latin letters when the user is writing Telugu in Latin letters (Tenglish).
+  const lastUser = [...messages].reverse().find((m) => m.role === "user" && m.text.trim());
+  const romanise = !!lastUser && !hasTelugu(lastUser.text);
+  const shown = (m: Message) => (romanise && m.role !== "user" && hasTelugu(m.text) ? romaniseReply(m.text) : m.text);
 
   return (
     <div className="card flex min-h-[220px] flex-col">
@@ -45,7 +51,7 @@ export function Transcript({
                   : "rounded-bl-md border border-gunmetal-100 bg-white text-gunmetal"
               } ${m.open ? "opacity-90" : ""}`}
             >
-              {m.text || "…"}
+              {shown(m) || "…"}
             </div>
           </div>
         ))}
