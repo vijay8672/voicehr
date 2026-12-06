@@ -1,0 +1,11 @@
+# Builds the frontend image with the backend URL baked into the rewrites and CSP (Next.js resolves both at build time).
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-t", "${_IMAGE}", "--build-arg", "BACKEND_URL=${_BACKEND_URL}", "--build-arg", "EXTRA_CONNECT_SRC=${_EXTRA_CONNECT_SRC}", "."]
+images: ["${_IMAGE}"]
+substitutions:
+  _IMAGE: ""
+  _BACKEND_URL: ""
+  _EXTRA_CONNECT_SRC: ""
+options:
+  logging: CLOUD_LOGGING_ONLY

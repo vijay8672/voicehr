@@ -1,0 +1,46 @@
+[project]
+name = "ziantrix-voicehr"
+version = "1.0.0"
+description = "Voice-first agentic HR workflows on Gemini Live (Vertex AI)"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "fastapi~=0.136.0",
+  "uvicorn[standard]>=0.34",
+  "pydantic>=2.10,<3",
+  "pydantic-settings>=2.7",
+  "httpx~=0.28.0",
+  "google-genai==3.6.1",
+  "google-cloud-discoveryengine==0.20.7",
+  "structlog>=25.1",
+  "tzdata>=2025.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.25", "respx>=0.22", "ruff>=0.8", "mypy>=1.13"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = ["staging: live tests against the staging HRMS (RUN_STAGING_TESTS=1)",
+           "gemini: live tests against Gemini on Vertex AI (RUN_GEMINI_TESTS=1)"]
+filterwarnings = ["ignore::DeprecationWarning:google.*"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "S", "BLE", "RUF"]
+ignore = ["S101", "S311", "RUF001", "RUF002", "RUF003", "B008", "S105"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "BLE"]
+"app/agent/prompts.py" = ["E501"]
+
+[tool.mypy]
+python_version = "3.13"
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true
+warn_unused_ignores = false
+check_untyped_defs = true

@@ -1,0 +1,9 @@
+.gcloudignore
+node_modules/
+.next/
+playwright-report/
+test-results/
+tests/
+.env
+.env.local
+*.log

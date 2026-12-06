@@ -1,0 +1,25 @@
+# secrets and local config
+.env
+.env.*
+!.env.example
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+backend/app/hrms/openapi.staging.json
+
+# node
+node_modules/
+.next/
+playwright-report/
+test-results/
+
+*.log
+
+# local conda env
+venv/
+*.tsbuildinfo
