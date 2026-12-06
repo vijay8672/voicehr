@@ -13,7 +13,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
 
-from app.agent.language import Confirmation, Lang, classify_confirmation, detect_language
+from app.agent.language import Confirmation, Lang, carry_language, classify_confirmation, detect_language
 
 
 class TurnSource(StrEnum):
@@ -118,7 +118,7 @@ class TurnTracker:
         last.text = (last.text + fragment) if fragment else last.text
         if lang_hint:
             last.lang_hint = lang_hint
-        last.lang = detect_language(last.text, last.lang_hint)
+        last.lang = carry_language(detect_language(last.text, last.lang_hint), last.text, self._previous_lang(last))
         if last.text.strip():
             last.text_ready.set()
         if finished and not last.closed:
@@ -130,11 +130,19 @@ class TurnTracker:
         """A complete typed user turn (text mode or tests)."""
         turn = self._open_user_turn(TurnSource.TEXT)
         turn.text = text
-        turn.lang = detect_language(text)
+        turn.lang = carry_language(detect_language(text), text, self._previous_lang(turn))
         turn.closed = True
         turn.closed_at = turn.started_at
         turn.text_ready.set()
         return turn
+
+    def _previous_lang(self, turn: UserTurn) -> Lang | None:
+        """The language of the latest earlier spoken or typed turn (taps carry none)."""
+        for t in reversed(self.user_turns):
+            if t is turn or t.source == TurnSource.TAP or t.lang == Lang.UNKNOWN:
+                continue
+            return t.lang
+        return None
 
     def user_tap(self, intent: Confirmation) -> UserTurn:
         turn = self._open_user_turn(TurnSource.TAP)

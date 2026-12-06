@@ -22,7 +22,7 @@ async def test_apply_leave_happy_path_telugu(make_harness, fake: FakeHRMS, deps)
     assert {"tool", "confirmation", "hrms_write", "notification"} <= set(kinds)
     audit = deps.audit.for_user("demo", h.conv.ctx.user_hash)
     assert audit[0]["kind"] == "leave_request" and audit[0]["hrms_ref"] == done["hrms_ref"]
-    assert audit[0]["language"] == "te"
+    assert audit[0]["language"] == "te-en"  # the conversation is Tenglish; "avunu, cheyyi" does not switch it
     assert h.conv.metrics.successful_writes == 1
 
 

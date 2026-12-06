@@ -1,6 +1,6 @@
 import pytest
 
-from app.agent.language import Confirmation, Lang, classify_confirmation, detect_language
+from app.agent.language import Confirmation, Lang, carry_language, classify_confirmation, detect_language
 
 
 @pytest.mark.parametrize(
@@ -88,3 +88,21 @@ def test_corrections_in_native_script(text: str) -> None:
 @pytest.mark.parametrize("text", ["yes but quickly", "ఏమిటి?", "సరేనా?", "क्या?", "ok?, wait"])
 def test_not_a_clear_yes(text: str) -> None:
     assert classify_confirmation(text) != Confirmation.AFFIRM
+
+
+
+@pytest.mark.parametrize(
+    ("text", "previous", "expected"),
+    [
+        ("Go ahead.", Lang.TENGLISH, Lang.TENGLISH),
+        ("ok", Lang.HINGLISH, Lang.HINGLISH),
+        ("Yes, confirm the casual leave for Monday", Lang.TENGLISH, Lang.TENGLISH),
+        ("haan", Lang.ENGLISH, Lang.ENGLISH),
+        ("Please tell me how many sick leaves I have left this year", Lang.TENGLISH, Lang.ENGLISH),
+        ("Mujhe kal se do din ki chutti chahiye", Lang.TENGLISH, Lang.HINGLISH),
+        ("అవును", Lang.ENGLISH, Lang.TELUGU),
+        ("Go ahead.", None, Lang.ENGLISH),
+    ],
+)
+def test_short_turns_keep_the_conversation_language(text: str, previous: Lang | None, expected: Lang) -> None:
+    assert carry_language(detect_language(text), text, previous) == expected

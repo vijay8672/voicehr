@@ -91,6 +91,35 @@ def detect_language(text: str, hint: str | None = None) -> Lang:
     return mixed if en_hits >= 1 or latin_words >= 2 * max(te_score, hi_score) + 1 else base
 
 
+# Words that say nothing about the speaker's language: confirmations, HR terms, dates, filler.
+_NEUTRAL = {
+    "yes", "no", "ok", "okay", "go", "ahead", "confirm", "confirmed", "submit", "cancel", "done", "sure", "fine",
+    "correct", "right", "yeah", "yep", "nope", "thanks", "thank", "you", "please", "sorry", "hello", "hi", "bye",
+    "leave", "casual", "sick", "earned", "half", "day", "days", "approve", "reject", "check", "in", "out",
+    "balance", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "today",
+    "tomorrow", "the", "a", "it", "do", "this", "that", "next", "for", "on", "to", "of", "and", "my", "me", "i",
+}
+_SHORT_TURN_WORDS = 3
+
+
+def carry_language(detected: Lang, text: str, previous: Lang | None) -> Lang:
+    """Keep the conversation's language through short or neutral turns.
+
+    "Go ahead" after a Tenglish read-back is still a Tenglish conversation: switching the label (and the
+    reply language) on every "ok" feels erratic. A turn in native script, or a longer sentence with real
+    language markers, does switch.
+    """
+    if previous is None or previous == Lang.UNKNOWN or detected == previous:
+        return detected
+    t = unicodedata.normalize("NFC", text).lower()
+    if _TELUGU_SCRIPT.search(t) or _DEVANAGARI.search(t):
+        return detected
+    words = _LATIN_WORD.findall(t)
+    if len(words) <= _SHORT_TURN_WORDS or all(w in _NEUTRAL for w in words):
+        return previous
+    return detected
+
+
 def _from_hint(hint: str | None) -> Lang:
     if not hint:
         return Lang.UNKNOWN
