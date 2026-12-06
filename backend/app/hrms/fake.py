@@ -91,9 +91,17 @@ class FakeHRMS:
         self._clock = clock
         self._lock = asyncio.Lock()
         self._tokens: dict[str, str] = {}
+        self._seed()
+
+    async def reset(self) -> None:
+        """Back to the seed data for a fresh demo take. Signed-in sessions stay valid."""
+        async with self._lock:
+            self._seed()
+
+    def _seed(self) -> None:
         self._idem: dict[str, object] = {}
         self._ids = itertools.count(5001)
-        today = ist_today(clock)
+        today = ist_today(self._clock)
 
         self.employees: dict[str, _Employee] = {
             e.id: e

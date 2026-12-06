@@ -101,6 +101,10 @@ class MetricsRegistry:
         self.active: dict[str, SessionMetrics] = {}
         self.finished: deque[SessionMetrics] = deque(maxlen=keep_finished)
 
+    def reset(self) -> None:
+        """Forget finished sessions (demo reset). Live sessions keep counting."""
+        self.finished.clear()
+
     def start(self, m: SessionMetrics) -> SessionMetrics:
         self.active[m.session_id] = m
         return m

@@ -114,3 +114,37 @@ def test_production_refuses_dev_secrets() -> None:
 def test_health_aliases_for_cloud_run(client) -> None:  # type: ignore[no-untyped-def]
     for path in ("/healthz", "/health", "/readyz", "/ready"):
         assert client.get(path).status_code == 200
+
+
+def test_demo_reset_restores_seed_and_keeps_session(client: TestClient) -> None:
+    client.post("/api/auth/mock-login", json={"username": "anil"})
+    before = client.get("/api/approvals").json()["items"]
+    assert len(before) == 1
+    assert client.post("/api/demo/reset").json() == {"status": "ok"}
+    after = client.get("/api/approvals").json()["items"]
+    assert [i["id"] for i in after] == [i["id"] for i in before]
+    assert client.get("/api/auth/me").status_code == 200
+
+
+def test_demo_reset_requires_sign_in(client: TestClient) -> None:
+    assert client.post("/api/demo/reset").status_code == 401
+
+
+async def test_fake_hrms_reset_drops_new_requests_and_keeps_tokens() -> None:
+    import datetime as dt
+
+    from app.hrms.fake import FAKE_PASSWORD, FakeHRMS
+    from app.hrms.models import LeaveCreate
+
+    fake = FakeHRMS()
+    tok = (await fake.login("priya", FAKE_PASSWORD)).access_token
+    seeded = set(fake.requests)
+    day = dt.date.today() + dt.timedelta(days=30)
+    while day.weekday() == 6:
+        day += dt.timedelta(days=1)
+    await fake.create_leave_request(
+        tok, LeaveCreate(leave_type_id="lt_sl", start_date=day, end_date=day), idempotency_key="k1")
+    assert set(fake.requests) != seeded
+    await fake.reset()
+    assert set(fake.requests) == seeded
+    assert (await fake.get_profile(tok)).name == "Priya Reddy"

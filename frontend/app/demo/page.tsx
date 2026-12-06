@@ -91,12 +91,32 @@ export default function DemoPage() {
   const bump = useCallback(() => setTick((t) => t + 1), []);
   const onEmp = useCallback((u: UserInfo) => setEmp(u), []);
   const onMgr = useCallback((u: UserInfo) => setMgr(u), []);
+  const [resetMsg, setResetMsg] = useState<string | null>(null);
+  const reset = async () => {
+    if (!window.confirm("Reset the demo data? Leave requests go back to the starting state and the metrics bar clears.")) return;
+    try {
+      await api.demoReset(mgr ? "mgr" : "emp");
+      setResetMsg("Demo data reset.");
+      bump();
+    } catch {
+      setResetMsg("Reset failed. Sign in on one side first.");
+    }
+    setTimeout(() => setResetMsg(null), 4000);
+  };
 
   return (
     <>
       <AppHeader subtitle="Live demo: employee and manager, human in the loop" />
       <main className="mx-auto max-w-[1500px] space-y-4 px-4 py-5">
         <MetricsBar />
+        {(emp || mgr) && (
+          <div className="flex items-center justify-end gap-3">
+            {resetMsg && <span role="status" className="text-sm text-gunmetal-500">{resetMsg}</span>}
+            <button type="button" className="btn-ghost py-1 text-sm" onClick={() => void reset()}>
+              Reset demo data
+            </button>
+          </div>
+        )}
         <div className="grid gap-4 xl:grid-cols-2">
           <section aria-label="Employee" className="space-y-3">
             <div className="flex items-baseline gap-2">

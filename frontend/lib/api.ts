@@ -99,6 +99,7 @@ export const api = {
   balances: (slot?: Slot) => call<{ items: BalanceItem[] }>("/api/my/balances", {}, slot),
   metrics: (slot?: Slot) => call<MetricsSummary>("/api/metrics/summary", {}, slot),
   myData: (slot?: Slot) => call<Record<string, unknown>>("/api/privacy/my-data", {}, slot),
+  demoReset: (slot?: Slot) => call<{ status: string }>("/api/demo/reset", { method: "POST" }, slot),
   eraseDetails: (slot?: Slot) =>
     call<{ status: string; records_cleared: number }>("/api/privacy/erase-details", { method: "POST" }, slot),
 };

@@ -221,6 +221,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return [{"username": e.username, "name": e.name, "role": e.role, "language": e.preferred_language}
                 for e in state.hrms.employees.values()]
 
+    @app.post("/api/demo/reset")
+    async def demo_reset(s: Auth) -> dict[str, str]:
+        """Mock HRMS only: restore the seed data and clear the metrics bar, without a restart."""
+        if not settings.mock_hrms or not isinstance(state.hrms, FakeHRMS):
+            raise HTTPException(404, "Not available")
+        await state.hrms.reset()
+        state.metrics.reset()
+        log.info("demo_reset", user=s.user_hash)
+        return {"status": "ok"}
+
     class MockLoginBody(BaseModel):
         username: str = Field(min_length=1, max_length=40)
 
